@@ -12,6 +12,7 @@ use Fleetbase\Traits\HasUuid;
 use Fleetbase\Traits\Searchable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasPermissions;
@@ -159,13 +160,15 @@ class ApiCredential extends Model
     /**
      * Generate an API Key.
      *
+     * The key must be random: GoBeba removed the stock encoding of the creation time, which let anyone who knew
+     * roughly when a key was made rebuild it.
+     *
      * @return array
      */
-    public static function generateKeys($encode, $testKey = false)
+    public static function generateKeys($testKey = false)
     {
-        $sqids = new \Sqids\Sqids();
-        $key   = $sqids->encode($encode);
-        $hash  = Hash::make($key);
+        $key  = Str::random(32);
+        $hash = Hash::make($key);
 
         return [
             'key'    => ($testKey ? 'flb_test_' : 'flb_live_') . $key,
