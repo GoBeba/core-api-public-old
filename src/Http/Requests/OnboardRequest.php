@@ -2,9 +2,12 @@
 
 namespace Fleetbase\Http\Requests;
 
+use Fleetbase\Models\Company;
 use Fleetbase\Rules\EmailDomainExcluded;
 use Fleetbase\Rules\ExcludeWords;
 use Fleetbase\Rules\ValidPhoneNumber;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -18,13 +21,19 @@ class OnboardRequest extends FleetbaseRequest
     protected $excludedWords = ['test', 'test123', 'abctest', 'testing', 'example', 'trial', 'trialing', 'asdf', '1234', 'asdas', 'dsdsds', 'dummy', 'xxxx', 'aaa', 'demo', 'zzz', 'zzzz', 'none'];
 
     /**
-     * Determine if the user is authorized to make this request.
+     * GoBeba: this answers without sign-in, so only a fresh install may use it, for its first account. Company is
+     * pinned to the `mysql` connection, so the console's sandbox header cannot point the check at an empty database.
      *
      * @return bool
      */
     public function authorize()
     {
-        return true;
+        return Company::withTrashed()->doesntExist();
+    }
+
+    protected function failedAuthorization()
+    {
+        throw new HttpResponseException(new JsonResponse(['errors' => ['Sign-up is closed. Ask your administrator for an invite.']], 403));
     }
 
     /**

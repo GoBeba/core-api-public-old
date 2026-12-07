@@ -37,13 +37,12 @@ Route::prefix(config('fleetbase.api.routing.prefix', '/'))->namespace('Fleetbase
                 $router->prefix('v1')->namespace('v1')->group(
                     function ($router) {
                         $router->fleetbaseAuthRoutes();
+                        // GoBeba: the installer only reports status. Stock createdb, migrate and seed ran database commands
+                        // for anyone; `api/deploy.sh` runs the same ones. SetupRoutesTest fails if they come back.
                         $router->group(
                             ['prefix' => 'installer', 'middleware' => [Fleetbase\Http\Middleware\ThrottleRequests::class]],
                             function ($router) {
                                 $router->get('initialize', 'InstallerController@initialize');
-                                $router->post('createdb', 'InstallerController@createDatabase');
-                                $router->post('migrate', 'InstallerController@migrate');
-                                $router->post('seed', 'InstallerController@seed');
                             }
                         );
                         $router->group(

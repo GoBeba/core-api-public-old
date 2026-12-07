@@ -124,7 +124,7 @@ class Route implements Expansion
                 // Public auth routes with throttle
                 $router->group(['middleware' => [ThrottleRequests::class]], function (Router $router) use ($authControllerClass, $registerFn) {
                     $router->post('login', [$authControllerClass, 'login']);
-                    $router->post('sign-up', [$authControllerClass, 'signUp']);
+                    // GoBeba: no `sign-up`. Stock gave anyone a new organisation and a signed-in token, unverified.
                     $router->post('logout', [$authControllerClass, 'logout']);
                     $router->post('get-magic-reset-link', [$authControllerClass, 'createPasswordReset']);
                     $router->post('reset-password', [$authControllerClass, 'resetPassword']);
