@@ -21,62 +21,9 @@ Route::prefix(config('fleetbase.api.routing.prefix', '/'))->namespace('Fleetbase
     function ($router) {
         $router->get('/', 'Controller@hello');
 
-        /*
-        |--------------------------------------------------------------------------
-        | Public/Consumable Routes
-        |--------------------------------------------------------------------------
-        |
-        | Routes for users and public applications to consume.
-        */
-        $router->prefix('v1')
-            ->namespace('Api\v1')
-            ->middleware(['fleetbase.api'])
-            ->group(function ($router) {
-                $router->group(
-                    ['prefix' => 'organizations'],
-                    function ($router) {
-                        $router->get('current', 'OrganizationController@getCurrent');
-                    }
-                );
-                $router->group(
-                    ['prefix' => 'files'],
-                    function ($router) {
-                        $router->post('/', 'FileController@create');
-                        $router->post('base64', 'FileController@createFromBase64');
-                        $router->put('{id}', 'FileController@update');
-                        $router->get('{id}/download', 'FileController@download');
-                        $router->get('/', 'FileController@query');
-                        $router->get('{id}', 'FileController@find');
-                        $router->delete('{id}', 'FileController@delete');
-                    }
-                );
-                $router->group(
-                    ['prefix' => 'chat-channels'],
-                    function ($router) {
-                        $router->get('available-participants', 'ChatChannelController@getAvailablePartificants');
-                        $router->post('{id}/send-message', 'ChatChannelController@sendMessage');
-                        $router->delete('delete-message/{chatMessageId}', 'ChatChannelController@deleteMessage');
-                        $router->post('read-message/{chatMessageId}', 'ChatChannelController@createReadReceipt');
-                        $router->post('/', 'ChatChannelController@create');
-                        $router->put('{id}', 'ChatChannelController@update');
-                        $router->get('/', 'ChatChannelController@query');
-                        $router->get('{id}', 'ChatChannelController@find');
-                        $router->delete('{id}', 'ChatChannelController@delete');
-                        $router->post('{id}/add-participant', 'ChatChannelController@addParticipant');
-                        $router->delete('remove-participant/{participantId}', 'ChatChannelController@removeParticipant');
-                    }
-                );
-                $router->group(
-                    ['prefix' => 'comments'],
-                    function ($router) {
-                        $router->post('/', 'CommentController@create');
-                        $router->put('{id}', 'CommentController@update');
-                        $router->get('/', 'CommentController@query');
-                        $router->get('{id}', 'CommentController@find');
-                        $router->delete('{id}', 'CommentController@delete');
-                    }
-                );
-            });
+        // GoBeba: no public `v1` routes. Stock files, comments, chat-channels and organizations/current answered
+        // to the API key, which ships inside the rider app, and nothing of GoBeba's calls them. The console uses
+        // the internal routes below. An upstream merge will try to bring them back; PublicRoutesTest fails if so.
 
         /*
         |--------------------------------------------------------------------------
