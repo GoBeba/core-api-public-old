@@ -14,8 +14,7 @@ class ApiCredentialObserver
     public function created(ApiCredential $apiCredential)
     {
         // generate the api credentials
-        $seed        = array_map('intval', str_split(strtotime($apiCredential->created_at) . $apiCredential->id));
-        $credentials = ApiCredential::generateKeys($seed, $apiCredential->test_mode);
+        $credentials = ApiCredential::generateKeys($apiCredential->test_mode);
 
         // set the credentials
         $apiCredential->key    = data_get($credentials, 'key');
