@@ -857,7 +857,8 @@ class SettingController extends Controller
         }
 
         if (!$sent) {
-            $status = 'error';
+            $status  = 'error';
+            $message = $socketClusterClient->error() ?? $message;
         }
 
         return response()->json(
