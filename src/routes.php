@@ -104,6 +104,8 @@ Route::prefix(config('fleetbase.api.routing.prefix', '/'))->namespace('Fleetbase
                                         $router->post('refresh-blog-cache', 'LookupController@refreshBlogCache');
                                     }
                                 );
+                                // The console's pass for live updates (docker/socket/server.js).
+                                $router->get('socket/pass', 'SocketController@pass');
                                 $router->group(
                                     ['prefix' => 'auth'],
                                     function ($router) {
