@@ -2,6 +2,7 @@
 
 namespace Fleetbase\Support\SocketCluster;
 
+use Illuminate\Support\Facades\Log;
 use WebSocket\Client;
 
 /**
@@ -152,16 +153,19 @@ class SocketClusterService
      */
     public function send($channel, array $data = []): bool
     {
-        $cid        = rand();
-        $message    = new SocketClusterMessage($channel, $data, $cid);
-        $this->sent = false;
+        $cid         = rand();
+        $publishCid  = $cid + 1;
+        $message     = new SocketClusterMessage($channel, $data, $publishCid);
+        $this->sent  = false;
+        $this->error = null;
 
         try {
             $this->handshake($cid);
             $this->client->send($message);
-            $this->response = $this->client->receive();
+            $this->response = $this->receiveReply($publishCid);
             $this->client->close();
-            $this->sent = true;
+            $this->error = $this->refusal($this->response);
+            $this->sent  = $this->error === null;
         } catch (\WebSocket\ConnectionException $e) {
             $this->error = $e->getMessage();
         } catch (\WebSocket\TimeoutException $e) {
@@ -170,7 +174,41 @@ class SocketClusterService
             $this->error = $e->getMessage();
         }
 
+        if (!$this->sent) {
+            Log::warning('Live update not delivered', ['channel' => (string) $channel, 'error' => $this->error]);
+        }
+
         return $this->sent;
+    }
+
+    /**
+     * The reply to our own message, past anything the server sends first (the handshake reply, token notices).
+     */
+    protected function receiveReply(int $cid): ?string
+    {
+        for ($read = 0; $read < 5; $read++) {
+            $received = $this->client->receive();
+
+            if (data_get(json_decode((string) $received, true), 'rid') === $cid) {
+                return $received;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Why the server did not take a message, or null when it did.
+     */
+    protected function refusal(?string $reply): ?string
+    {
+        if ($reply === null) {
+            return 'No reply from the live-update server';
+        }
+
+        $error = data_get(json_decode($reply, true), 'error');
+
+        return $error ? (data_get($error, 'message') ?? json_encode($error)) : null;
     }
 
     /**
@@ -186,7 +224,7 @@ class SocketClusterService
      */
     public function handshake($cid)
     {
-        $handshake           = new SocketClusterHandshake($cid);
+        $handshake           = new SocketClusterHandshake($cid, SocketClusterPass::server());
         $this->handshakeSent = false;
 
         try {
