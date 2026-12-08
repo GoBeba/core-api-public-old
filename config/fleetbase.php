@@ -29,6 +29,11 @@ return [
         'db' => env('DB_CONNECTION', 'mysql'),
         'sandbox' => env('SANDBOX_DB_CONNECTION', 'sandbox')
     ],
+    // Signs the passes the live-update server asks for. Here and not under broadcasting.connections: the
+    // application's own config/broadcasting.php replaces that whole entry.
+    'socket' => [
+        'auth_key' => env('SOCKET_AUTH_KEY')
+    ],
     'branding' => [
         'logo_url' => 'https://flb-assets.s3.ap-southeast-1.amazonaws.com/static/fleetbase-logo.png',
         'icon_url' => 'https://flb-assets.s3.ap-southeast-1.amazonaws.com/static/fleetbase-icon.png'
